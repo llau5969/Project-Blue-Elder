@@ -1,0 +1,1 @@
+- [Audience and resource scope](audience-and-scope.md) — Chinese older adults; blue palette, simple visuals, and direct NYC food and transportation resource links.
