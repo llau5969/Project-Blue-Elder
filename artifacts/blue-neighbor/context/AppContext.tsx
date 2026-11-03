@@ -30,7 +30,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.getItem(K.large),
           AsyncStorage.getItem(K.saved),
         ]);
-        if (l === 'zh-Hant' || l === 'zh-Hans' || l === 'en') setLangS(l);
+        if (l === 'zh-Hant' || l === 'zh-Hans' || l === 'en' || l === 'es') setLangS(l);
         if (lg) setLargeS(lg === '1');
         if (s) setSaved(JSON.parse(s));
       } catch {}

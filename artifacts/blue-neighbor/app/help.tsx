@@ -4,7 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useApp } from '@/context/AppContext';
-import { AGING_CONNECT, Lang, formatPhone, langLabels } from '@/lib/data';
+import { AGING_CONNECT, formatPhone, langLabels, languages } from '@/lib/data';
 import { BigButton, Card, IconName, SectionTitle, tap, useOpenLink } from '@/components/ui';
 
 function Option({ selected, label, icon, onPress }: { selected: boolean; label: string; icon: IconName; onPress: () => void }) {
@@ -39,14 +39,13 @@ export default function Help() {
   const { t, fs, lang, setLang, large, setLarge } = useApp();
   const open = useOpenLink();
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
-  const langs: Lang[] = ['zh-Hant', 'zh-Hans', 'en'];
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: bottom + 28 }}>
       <Card>
         <SectionTitle icon="translate">{t('language')}</SectionTitle>
         <View style={{ gap: 10 }}>
-          {langs.map((l) => (
+          {languages.map((l) => (
             <Option key={l} selected={lang === l} icon="radiobox-blank" label={langLabels[l]} onPress={() => setLang(l)} />
           ))}
         </View>

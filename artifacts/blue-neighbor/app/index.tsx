@@ -6,13 +6,13 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useApp } from '@/context/AppContext';
-import { AGING_CONNECT, categories, formatPhone, resources } from '@/lib/data';
+import { AGING_CONNECT, categories, formatPhone, resources, langLabels, languages } from '@/lib/data';
 import { BigButton, IconName, tap, useOpenLink } from '@/components/ui';
 
 export default function Home() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { t, fs, lang, saved } = useApp();
+  const { t, fs, lang, setLang, saved } = useApp();
   const open = useOpenLink();
   const top = Platform.OS === 'web' ? 67 : insets.top;
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
@@ -25,6 +25,36 @@ export default function Home() {
           <View>
             <Text style={[styles.brand, { color: c.primaryForeground, fontSize: fs(24) }]}>蓝邻 · 藍鄰</Text>
             <Text style={[styles.brandEn, { color: c.accent, fontSize: fs(16) }]}>Blue Neighbor</Text>
+          </View>
+        </View>
+        <View accessibilityLabel="Language / Idioma / 語言" style={{ marginTop: 18, gap: 10 }}>
+          <Text style={{ color: c.primaryForeground, fontSize: fs(18), fontFamily: 'Inter_600SemiBold' }}>
+            語言 · Language · Idioma
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+            {languages.map((language) => (
+              <Pressable
+                key={language}
+                testID={`language-${language}`}
+                accessibilityRole="radio"
+                accessibilityLabel={langLabels[language]}
+                accessibilityState={{ selected: lang === language }}
+                onPress={() => { tap(); setLang(language); }}
+                style={({ pressed }) => ({
+                  minHeight: 52, paddingHorizontal: 16, paddingVertical: 12,
+                  borderRadius: 16, borderWidth: 2,
+                  borderColor: lang === language ? c.primaryForeground : c.secondary,
+                  backgroundColor: lang === language ? c.primaryForeground : c.deep,
+                  flexDirection: 'row', alignItems: 'center', gap: 8,
+                  opacity: pressed ? 0.8 : 1,
+                })}
+              >
+                {lang === language && <MaterialCommunityIcons name="check" size={22} color={c.deep} />}
+                <Text style={{ color: lang === language ? c.deep : c.primaryForeground, fontSize: fs(18), fontFamily: 'Inter_600SemiBold' }}>
+                  {langLabels[language]}
+                </Text>
+              </Pressable>
+            ))}
           </View>
         </View>
         <Text style={[styles.greet, { color: c.primaryForeground, fontSize: fs(30) }]}>{t('greeting')}</Text>
