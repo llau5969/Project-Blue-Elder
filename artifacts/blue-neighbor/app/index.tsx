@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
@@ -6,8 +6,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useApp } from '@/context/AppContext';
-import { AGING_CONNECT, categories, formatPhone, resources, langLabels, languages } from '@/lib/data';
-import { BigButton, IconName, tap, useOpenLink } from '@/components/ui';
+import { AGING_CONNECT, FOOD_FINDER_URL, categories, formatPhone, resources, langLabels, languages } from '@/lib/data';
+import { ft } from '@/lib/features';
+import { at } from '@/lib/assistantCopy';
+import { BigButton, EmergencyModal, IconName, tap, useOpenLink } from '@/components/ui';
 
 export default function Home() {
   const c = useColors();
@@ -16,22 +18,24 @@ export default function Home() {
   const open = useOpenLink();
   const top = Platform.OS === 'web' ? 67 : insets.top;
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
+  const [sosOpen, setSosOpen] = useState(false);
 
   return (
+    <>
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ paddingBottom: bottom + 28 }}>
       <View style={[styles.hero, { backgroundColor: c.deep, paddingTop: top + 18 }]}>
         <View style={styles.brandRow}>
           <Image source={require('@/assets/images/icon.png')} style={styles.logo} contentFit="cover" />
-          <View>
-            <Text style={[styles.brand, { color: c.primaryForeground, fontSize: fs(24) }]}>蓝邻 · 藍鄰</Text>
-            <Text style={[styles.brandEn, { color: c.accent, fontSize: fs(16) }]}>Blue Neighbor</Text>
+          <View style={{ flex: 1, flexShrink: 1 }}>
+            <Text style={[styles.brand, { color: c.primaryForeground, fontSize: fs(34), lineHeight: fs(42) }]}>蓝邻 · 藍鄰</Text>
+            <Text style={[styles.brandEn, { color: c.accent, fontSize: fs(22), lineHeight: fs(28) }]}>Blue Neighbor</Text>
           </View>
         </View>
-        <View accessibilityLabel="Language / Idioma / 語言" style={{ marginTop: 18, gap: 10 }}>
-          <Text style={{ color: c.primaryForeground, fontSize: fs(18), fontFamily: 'Inter_600SemiBold' }}>
-            語言 · Language · Idioma
+        <View accessibilityLabel="Language / Idioma / Langue / Lingua / 語言" style={{ marginTop: 16, gap: 8 }}>
+          <Text style={{ color: c.primaryForeground, fontSize: fs(16), fontFamily: 'Inter_600SemiBold' }}>
+            語言 · Language · Idioma · Langue · Lingua
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {languages.map((language) => (
               <Pressable
                 key={language}
@@ -41,31 +45,71 @@ export default function Home() {
                 accessibilityState={{ selected: lang === language }}
                 onPress={() => { tap(); setLang(language); }}
                 style={({ pressed }) => ({
-                  minHeight: 52, paddingHorizontal: 16, paddingVertical: 12,
-                  borderRadius: 16, borderWidth: 2,
+                  minHeight: 46, paddingHorizontal: 12, paddingVertical: 8,
+                  borderRadius: 14, borderWidth: 2,
                   borderColor: lang === language ? c.primaryForeground : c.secondary,
                   backgroundColor: lang === language ? c.primaryForeground : c.deep,
-                  flexDirection: 'row', alignItems: 'center', gap: 8,
+                  flexDirection: 'row', alignItems: 'center', gap: 6,
                   opacity: pressed ? 0.8 : 1,
                 })}
               >
-                {lang === language && <MaterialCommunityIcons name="check" size={22} color={c.deep} />}
-                <Text style={{ color: lang === language ? c.deep : c.primaryForeground, fontSize: fs(18), fontFamily: 'Inter_600SemiBold' }}>
+                {lang === language && <MaterialCommunityIcons name="check" size={18} color={c.deep} />}
+                <Text style={{ flexShrink: 1, color: lang === language ? c.deep : c.primaryForeground, fontSize: fs(16), fontFamily: 'Inter_600SemiBold' }}>
                   {langLabels[language]}
                 </Text>
               </Pressable>
             ))}
           </View>
         </View>
-        <Text style={[styles.greet, { color: c.primaryForeground, fontSize: fs(30) }]}>{t('greeting')}</Text>
+        <Text style={[styles.greet, { color: c.primaryForeground, fontSize: fs(26), marginTop: fs(24) }]}>{t('greeting')}</Text>
         <Text style={[styles.tag, { color: c.secondary, fontSize: fs(18), lineHeight: fs(27) }]}>{t('tagline')}</Text>
         <View style={styles.quickRow}>
-          <QuickChip icon="bookmark" label={`${t('saved')}${saved.length ? ` (${saved.length})` : ''}`} onPress={() => router.push('/saved')} />
-          <QuickChip icon="account-cog" label={t('help')} onPress={() => router.push('/help')} />
+          <QuickChip testID="chip-saved" icon="bookmark" label={`${t('saved')}${saved.length ? ` (${saved.length})` : ''}`} onPress={() => router.push('/saved')} />
+          <QuickChip testID="chip-help" icon="account-cog" label={t('help')} onPress={() => router.push('/help')} />
         </View>
       </View>
 
       <View style={styles.body}>
+        <BigButton
+          testID="home-assistant"
+          icon="microphone-message"
+          label={at('homeLabel', lang)}
+          sub={at('homeSub', lang)}
+          onPress={() => router.push('/assistant')}
+        />
+        <Text style={[styles.choose, { color: c.deep, fontSize: fs(22) }]}>{t('quickHelp')}</Text>
+        <View style={{ gap: 12 }}>
+          <BigButton
+            testID="home-sos"
+            variant="danger"
+            icon="phone-alert"
+            label={t('sos')}
+            sub={t('sosSub')}
+            onPress={() => setSosOpen(true)}
+          />
+          <BigButton
+            testID="home-food-pantry"
+            variant="pantry"
+            icon="map-search-outline"
+            label={t('foodPantry')}
+            sub={t('foodPantrySub')}
+            onPress={() => open(FOOD_FINDER_URL)}
+          />
+          <BigButton
+            testID="home-healthcare"
+            variant="provider"
+            icon="stethoscope"
+            label={t('healthcare')}
+            sub={t('healthcareSub')}
+            onPress={() => router.push('/healthcare')}
+          />
+        </View>
+        <Text style={[styles.choose, { color: c.deep, fontSize: fs(22) }]}>{ft('myTools', lang)}</Text>
+        <View style={{ gap: 12 }}>
+          <BigButton testID="home-reminders" icon="bell-ring-outline" label={ft('reminders', lang)} sub={ft('remindersSub', lang)} onPress={() => router.push('/reminders')} />
+          <BigButton testID="home-recipes" variant="secondary" icon="chef-hat" label={ft('recipes', lang)} sub={ft('recipesSub', lang)} onPress={() => router.push('/recipes')} />
+          <BigButton testID="home-tutorial" variant="outline" icon="play-circle-outline" label={ft('tutorial', lang)} sub={ft('tutorialSub', lang)} onPress={() => router.push('/tutorial')} />
+        </View>
         <Text style={[styles.choose, { color: c.deep, fontSize: fs(22) }]}>{t('chooseService')}</Text>
         {categories.map((cat, i) => {
           const items = resources.filter((r) => r.category === cat.id);
@@ -75,7 +119,7 @@ export default function Home() {
                 <View style={[styles.num, { backgroundColor: c.primary }]}>
                   <MaterialCommunityIcons name={cat.icon as IconName} size={34} color={c.primaryForeground} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flex: 1, flexShrink: 1 }}>
                   <Text style={[styles.step, { color: c.mutedForeground, fontSize: fs(15) }]}>{`0${i + 1}`}</Text>
                   <Text style={[styles.catTitle, { color: c.deep, fontSize: fs(22) }]}>{cat.title[lang]}</Text>
                   <Text style={[styles.catSub, { color: c.mutedForeground, fontSize: fs(16) }]}>{cat.sub[lang]}</Text>
@@ -98,6 +142,7 @@ export default function Home() {
         })}
 
         <BigButton
+          testID="home-call-aging"
           variant="outline"
           icon="phone"
           label={t('callAging')}
@@ -107,17 +152,24 @@ export default function Home() {
         <Text style={[styles.note, { color: c.mutedForeground, fontSize: fs(15), lineHeight: fs(22) }]}>
           {t('confirmNote')} {t('englishSite')}
         </Text>
+        <Text testID="home-credit" style={[styles.credit, { color: c.credit, fontSize: fs(13), lineHeight: fs(19) }]}>
+          built by Lorie Lau, Haishan Tan, Annie Zou
+        </Text>
       </View>
     </ScrollView>
+    <EmergencyModal visible={sosOpen} onClose={() => setSosOpen(false)} />
+    </>
   );
 }
 
-function QuickChip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+function QuickChip({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
   const c = useColors();
   const { fs } = useApp();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={() => {
         tap();
         onPress();
@@ -125,21 +177,21 @@ function QuickChip({ icon, label, onPress }: { icon: IconName; label: string; on
       style={({ pressed }) => [styles.chip, { backgroundColor: c.secondary, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
     >
       <MaterialCommunityIcons name={icon} size={22} color={c.primary} />
-      <Text style={[styles.chipText, { color: c.deep, fontSize: fs(17) }]} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.chipText, { color: c.deep, fontSize: fs(17) }]} >{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   hero: { paddingHorizontal: 20, paddingBottom: 26, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 22 },
-  logo: { width: 52, height: 52, borderRadius: 14 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 22 },
+  logo: { width: 72, height: 72, borderRadius: 18 },
   brand: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
   brandEn: { fontFamily: 'Inter_500Medium' },
   greet: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
   tag: { fontFamily: 'Inter_400Regular', marginTop: 6 },
-  quickRow: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  chip: { flex: 1, minHeight: 56, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 20 },
+  chip: { flexGrow: 1, flexBasis: 150, minHeight: 56, paddingVertical: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 10 },
   chipText: { fontFamily: 'Inter_700Bold', fontWeight: '700', flexShrink: 1 },
   body: { padding: 18, gap: 18 },
   choose: { fontFamily: 'Inter_700Bold', fontWeight: '700', marginTop: 4 },
@@ -149,5 +201,6 @@ const styles = StyleSheet.create({
   step: { fontFamily: 'Inter_600SemiBold', letterSpacing: 1 },
   catTitle: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
   catSub: { fontFamily: 'Inter_500Medium', marginTop: 2 },
+  credit: { fontFamily: 'Inter_500Medium', textAlign: 'center', paddingHorizontal: 8, marginTop: -6 },
   note: { fontFamily: 'Inter_400Regular', textAlign: 'center', paddingHorizontal: 8 },
 });

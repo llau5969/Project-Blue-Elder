@@ -1,1 +1,5 @@
 - [Audience and resource scope](audience-and-scope.md) — Chinese older adults; blue palette, simple visuals, and direct NYC food and transportation resource links.
+- [Health feature boundaries](health-feature-boundaries.md) — Optional dietary preferences, supplemental reminders, and manual emergency calls must not imply diagnosis or guaranteed delivery.
+- [Browser video compatibility](browser-video-compatibility.md) — Preview Chromium may lack H.264; validate codecs as well as asset URLs when diagnosing playback failures.
+- [Assistant boundaries](assistant-boundaries.md) — Tap-to-speak consent, reviewed resource links, safe navigation, and audio-model compatibility constraints.
+- [Measurement sources](measurement-sources.md) — Prefer specific FDA/CDC sharps-safety guidance over conflicting generic lancet-disposal summaries.

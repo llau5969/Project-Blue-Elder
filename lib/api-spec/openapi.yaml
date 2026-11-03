@@ -11,6 +11,54 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /assistant/ask:
+    post:
+      operationId: askBlueNeighbor
+      tags: [assistant]
+      summary: Ask the Blue Neighbor assistant by text or recorded audio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantAskRequest"
+      responses:
+        "200":
+          description: A reply and reviewed destination identifiers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantReply"
+        "400":
+          description: Invalid question or recording
+        "429":
+          description: Too many requests
+        "503":
+          description: AI service unavailable
+  /assistant/speak:
+    post:
+      operationId: speakBlueNeighbor
+      tags: [assistant]
+      summary: Read a short assistant answer aloud with AI speech
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantSpeechRequest"
+      responses:
+        "200":
+          description: Generated speech
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantSpeech"
+        "400":
+          description: Invalid text
+        "429":
+          description: Too many requests
+        "503":
+          description: AI speech unavailable
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +74,60 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    AssistantLanguage:
+      type: string
+      enum: [zh-Hant, zh-Hans, en, es, fr, it]
+    AssistantAskRequest:
+      type: object
+      required: [language]
+      properties:
+        language:
+          $ref: "#/components/schemas/AssistantLanguage"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        audioBase64:
+          type: string
+          minLength: 16
+          maxLength: 3000000
+        audioMime:
+          type: string
+          maxLength: 80
+    AssistantReply:
+      type: object
+      required: [heard, reply, navigateTo, actions]
+      properties:
+        heard:
+          type: string
+        reply:
+          type: string
+        navigateTo:
+          type: [string, "null"]
+        actions:
+          type: array
+          maxItems: 4
+          items:
+            type: string
+    AssistantSpeechRequest:
+      type: object
+      required: [language, text]
+      properties:
+        language:
+          $ref: "#/components/schemas/AssistantLanguage"
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1200
+    AssistantSpeech:
+      type: object
+      required: [audioBase64, audioMime]
+      properties:
+        audioBase64:
+          type: string
+        audioMime:
+          type: string
+          enum: [audio/wav]
     HealthStatus:
       type: object
       properties:

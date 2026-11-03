@@ -4,16 +4,20 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useApp } from '@/context/AppContext';
-import { AGING_CONNECT, formatPhone, langLabels, languages } from '@/lib/data';
+import { AGING_CONNECT, formatPhone, langLabels, languages, textSizes } from '@/lib/data';
+import { router } from 'expo-router';
+import { ft } from '@/lib/features';
 import { BigButton, Card, IconName, SectionTitle, tap, useOpenLink } from '@/components/ui';
 
-function Option({ selected, label, icon, onPress }: { selected: boolean; label: string; icon: IconName; onPress: () => void }) {
+function Option({ selected, label, icon, onPress, testID, labelSize = 19 }: { selected: boolean; label: string; icon: IconName; onPress: () => void; testID: string; labelSize?: number }) {
   const c = useColors();
   const { fs } = useApp();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      accessibilityState={{ selected, checked: selected }}
       onPress={() => {
         tap();
         onPress();
@@ -28,7 +32,7 @@ function Option({ selected, label, icon, onPress }: { selected: boolean; label: 
       ]}
     >
       <MaterialCommunityIcons name={selected ? 'radiobox-marked' : icon} size={26} color={selected ? c.primaryForeground : c.primary} />
-      <Text style={[styles.optText, { color: selected ? c.primaryForeground : c.deep, fontSize: fs(19) }]}>{label}</Text>
+      <Text style={[styles.optText, { color: selected ? c.primaryForeground : c.deep, fontSize: fs(labelSize) }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -36,7 +40,7 @@ function Option({ selected, label, icon, onPress }: { selected: boolean; label: 
 export default function Help() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { t, fs, lang, setLang, large, setLarge } = useApp();
+  const { t, fs, lang, setLang, textSize, setTextSize } = useApp();
   const open = useOpenLink();
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
 
@@ -46,7 +50,7 @@ export default function Help() {
         <SectionTitle icon="translate">{t('language')}</SectionTitle>
         <View style={{ gap: 10 }}>
           {languages.map((l) => (
-            <Option key={l} selected={lang === l} icon="radiobox-blank" label={langLabels[l]} onPress={() => setLang(l)} />
+            <Option key={l} testID={`settings-language-${l}`} selected={lang === l} icon="radiobox-blank" label={langLabels[l]} onPress={() => setLang(l)} />
           ))}
         </View>
       </Card>
@@ -54,15 +58,30 @@ export default function Help() {
       <Card>
         <SectionTitle icon="format-size">{t('textSize')}</SectionTitle>
         <View style={{ gap: 10 }}>
-          <Option selected={!large} icon="radiobox-blank" label={`${t('standard')}  Aa`} onPress={() => setLarge(false)} />
-          <Option selected={large} icon="radiobox-blank" label={`${t('larger')}  Aa+`} onPress={() => setLarge(true)} />
+          {textSizes.map((s) => (
+            <Option
+              key={s.id}
+              testID={`text-size-${s.id}`}
+              selected={textSize === s.id}
+              icon="radiobox-blank"
+              label={`${t(s.key)}  Aa`}
+              onPress={() => setTextSize(s.id)}
+            />
+          ))}
+        </View>
+        <View testID="text-size-sample" accessibilityLiveRegion="polite" style={[styles.sample, { backgroundColor: c.secondary, borderColor: c.border }]}>
+          <Text style={{ color: c.mutedForeground, fontFamily: 'Inter_600SemiBold', fontSize: fs(15) }}>{t('sizeSampleTitle')}</Text>
+          <Text style={{ color: c.deep, fontFamily: 'Inter_500Medium', fontSize: fs(18), lineHeight: fs(27) }}>{t('sizeSample')}</Text>
         </View>
       </Card>
+
+      <BigButton testID="help-replay-tutorial" icon="play-circle-outline" label={ft('replayTutorial', lang)} sub={ft('tutorialSub', lang)} onPress={() => router.push('/tutorial')} />
 
       <Card>
         <SectionTitle icon="hand-heart-outline">{t('needHelp')}</SectionTitle>
         <Text style={[styles.p, { color: c.foreground, fontSize: fs(18), lineHeight: fs(28) }]}>{t('agingBody')}</Text>
         <BigButton
+          testID="help-call-aging"
           icon="phone"
           label={`Aging Connect`}
           sub={formatPhone(AGING_CONNECT)}
@@ -84,8 +103,9 @@ export default function Help() {
 }
 
 const styles = StyleSheet.create({
-  opt: { minHeight: 60, borderRadius: 18, borderWidth: 2, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
-  optText: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
+  opt: { minHeight: 60, paddingVertical: 12, borderRadius: 18, borderWidth: 2, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16 },
+  optText: { fontFamily: 'Inter_700Bold', fontWeight: '700', flex: 1, flexShrink: 1 },
+  sample: { marginTop: 14, padding: 16, borderRadius: 18, borderWidth: 1, gap: 6 },
   p: { fontFamily: 'Inter_400Regular' },
   warn: { flexDirection: 'row', gap: 10, alignItems: 'center', padding: 14, borderRadius: 16, marginTop: 14 },
 });

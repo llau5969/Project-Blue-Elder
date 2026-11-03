@@ -9,6 +9,8 @@
   },
   "include": ["src"],
   "references": [
+    { "path": "../../lib/assistant-shared" },
+    { "path": "../../lib/integrations-openai-ai-server" },
     {
       "path": "../../lib/db"
     },

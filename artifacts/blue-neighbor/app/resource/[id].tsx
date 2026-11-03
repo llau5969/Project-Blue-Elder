@@ -19,11 +19,11 @@ export default function ResourceDetail() {
 
   if (!r) {
     return (
-      <View style={[styles.empty, { backgroundColor: c.background }]}>
+      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={[styles.empty, { flexGrow: 1 }]}>
         <MaterialCommunityIcons name="map-marker-question" size={56} color={c.primary} />
         <Text style={[styles.h1, { color: c.deep, fontSize: fs(24), textAlign: 'center' }]}>{t('notFound')}</Text>
-        <BigButton icon="home" label={t('backHome')} onPress={() => router.replace('/')} />
-      </View>
+        <BigButton testID="not-found-home" icon="home" label={t('backHome')} onPress={() => router.replace('/')} />
+      </ScrollView>
     );
   }
   const saved = isSaved(r.id);
@@ -81,6 +81,7 @@ export default function ResourceDetail() {
         <BigButton testID="open-site" icon="web" label={t('openSite')} sub={t('englishSite')} onPress={() => open(r.url)} />
         {r.phone ? (
           <BigButton
+            testID="call-phone"
             variant="secondary"
             icon="phone"
             label={`${t('call')} ${formatPhone(r.phone)}`}
@@ -90,6 +91,7 @@ export default function ResourceDetail() {
         ) : null}
         {r.address ? (
           <BigButton
+            testID="open-map"
             variant="secondary"
             icon="map-marker"
             label={t('map')}
@@ -107,7 +109,7 @@ export default function ResourceDetail() {
         <View style={{ gap: 12 }}>
           <SectionTitle icon="link-variant">{t('related')}</SectionTitle>
           {r.extraLinks.map((l) => (
-            <BigButton key={l.url} variant="outline" icon="open-in-new" label={l.label[lang]} onPress={() => open(l.url)} />
+            <BigButton key={l.url} testID={`extra-link-${l.url}`} variant="outline" icon="open-in-new" label={l.label[lang]} onPress={() => open(l.url)} />
           ))}
         </View>
       ) : null}

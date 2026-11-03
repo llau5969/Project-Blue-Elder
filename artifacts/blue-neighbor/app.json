@@ -25,6 +25,16 @@
           "resizeMode": "contain",
           "backgroundColor": "#DCEBFA"
         }
+      ],
+      "expo-video",
+      "expo-notifications",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Blue Neighbor uses the microphone only while you record a question to send to its AI helper.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ],
     "experiments": {

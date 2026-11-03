@@ -10,13 +10,18 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider, useApp } from '@/context/AppContext';
 import { useColors } from '@/hooks/useColors';
+import { RemindersProvider } from '@/context/RemindersContext';
+import { ft } from '@/lib/features';
+import { at } from '@/lib/assistantCopy';
+import { hg } from '@/lib/healthGuideCopy';
+import { mg } from '@/lib/measurementGuideCopy';
 
 SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   const c = useColors();
-  const { t, fs } = useApp();
+  const { t, fs, lang } = useApp();
   return (
     <>
       <StatusBar style="dark" />
@@ -34,6 +39,14 @@ function RootLayoutNav() {
         <Stack.Screen name="resource/[id]" options={{ title: '' }} />
         <Stack.Screen name="saved" options={{ title: t('saved') }} />
         <Stack.Screen name="help" options={{ title: t('help') }} />
+        <Stack.Screen name="healthcare" options={{ title: t('healthcare') }} />
+        <Stack.Screen name="reminders" options={{ title: ft('reminders', lang) }} />
+        <Stack.Screen name="recipes" options={{ title: ft('recipes', lang) }} />
+        <Stack.Screen name="recipe/[id]" options={{ title: '' }} />
+        <Stack.Screen name="assistant" options={{ title: at('title', lang) }} />
+        <Stack.Screen name="health-guide" options={{ title: hg('title', lang) }} />
+        <Stack.Screen name="measurement-guide" options={{ title: mg('title', lang) }} />
+        <Stack.Screen name="tutorial" options={{ title: ft('tutorialTitle', lang) }} />
       </Stack>
     </>
   );
@@ -50,11 +63,13 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <AppProvider>
+            <RemindersProvider>
             <GestureHandlerRootView>
               <KeyboardProvider>
                 <RootLayoutNav />
               </KeyboardProvider>
             </GestureHandlerRootView>
+            </RemindersProvider>
           </AppProvider>
         </QueryClientProvider>
       </ErrorBoundary>

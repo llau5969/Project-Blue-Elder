@@ -17,14 +17,14 @@ export default function Saved() {
 
   if (!items.length) {
     return (
-      <View style={[styles.empty, { backgroundColor: c.background, paddingBottom: bottom + 24 }]}>
+      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={[styles.empty, { flexGrow: 1, paddingBottom: bottom + 24 }]}>
         <View style={[styles.emptyIcon, { backgroundColor: c.secondary }]}>
           <MaterialCommunityIcons name="bookmark-outline" size={52} color={c.primary} />
         </View>
         <Text style={[styles.title, { color: c.deep, fontSize: fs(24) }]}>{t('savedEmptyTitle')}</Text>
         <Text style={[styles.body, { color: c.mutedForeground, fontSize: fs(18), lineHeight: fs(27) }]}>{t('savedEmptyBody')}</Text>
-        <BigButton icon="home" label={t('backHome')} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
-      </View>
+        <BigButton testID="saved-empty-home" icon="home" label={t('backHome')} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+      </ScrollView>
     );
   }
 
@@ -32,8 +32,8 @@ export default function Saved() {
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: bottom + 28 }}>
       {items.map((r) => (
         <View key={r.id} style={[styles.item, { backgroundColor: c.card, borderColor: c.border }]}>
-          <BigButton icon={r.icon as IconName} label={r.name[lang]} sub={r.summary[lang]} onPress={() => router.push(`/resource/${r.id}`)} />
-          <BigButton variant="secondary" icon="bookmark-remove-outline" label={t('unsave')} onPress={() => toggleSaved(r.id)} />
+          <BigButton testID={`saved-open-${r.id}`} icon={r.icon as IconName} label={r.name[lang]} sub={r.summary[lang]} onPress={() => router.push(`/resource/${r.id}`)} />
+          <BigButton testID={`saved-remove-${r.id}`} variant="secondary" icon="bookmark-remove-outline" label={t('unsave')} onPress={() => toggleSaved(r.id)} />
         </View>
       ))}
     </ScrollView>
