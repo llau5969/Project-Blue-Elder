@@ -16,7 +16,7 @@ function load(file, requireModule = require) {
   vm.runInThisContext(`(function(require,module,exports){${source}\n})`, { filename: full })(requireModule, module, module.exports);
   return module.exports;
 }
-const { normalizeReminder, oneTimeDate, validDraft, reminderDone, reminderPlan, reminderKinds, todayKey } = load('lib/reminderSchedule.ts');
+const { normalizeReminder, oneTimeDate, validDraft, reminderDone, reminderPlan, reminderPlans, reminderKinds, todayKey } = load('lib/reminderSchedule.ts');
 const base = { id: 'fixture', kind: 'meal', hour: 9, minute: 30, enabled: true, note: 'Original note', notifId: 'existing-notification' };
 const now = new Date(2026, 10, 3, 8).getTime();
 const date = '2026-11-03';
@@ -50,7 +50,26 @@ assert.equal(reminderDone(daily, date), true);
 assert.equal(reminderDone(daily, '2026-11-04'), false);
 assert.equal(reminderPlan(daily, now).type, 'daily');
 assert.equal(reminderPlan({ ...once, doneDate: undefined }, now).type, 'once');
-console.log('PASS: legacy migration, all task kinds, local dates, future validation, DST, completion and expiration.');
+const twiceMed = {
+  id: 'med-twice',
+  kind: 'medicine',
+  medName: 'Metformin',
+  medInstructions: '1 tablet with food',
+  hour: 8,
+  minute: 0,
+  extraTimes: [{ hour: 20, minute: 0 }],
+  repeat: 'twice_daily',
+  enabled: true,
+};
+assert.equal(validDraft(twiceMed, now), true);
+assert.equal(validDraft({ ...twiceMed, extraTimes: undefined }, now), false);
+assert.equal(validDraft({ ...twiceMed, medName: '', note: '' }, now), false);
+assert.equal(reminderPlans(twiceMed, now).length, 2);
+assert.equal(normalizeReminder(twiceMed).extraTimes.length, 1);
+const customMed = { ...twiceMed, repeat: 'custom', extraTimes: undefined, customFreq: 'Mon & Thu' };
+assert.equal(validDraft(customMed, now), true);
+assert.equal(reminderPlans(customMed, now).length, 1);
+console.log('PASS: legacy migration, all task kinds, multi-time frequencies, separate medicine fields, local dates, future validation, DST, completion and expiration.');
 
 async function checkNativeTriggers() {
   const calls = [];

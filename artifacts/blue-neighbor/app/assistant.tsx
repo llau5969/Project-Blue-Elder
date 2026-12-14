@@ -420,14 +420,14 @@ export default function Assistant() {
               {L('title')}
             </Text>
           </View>
-          <Text style={{ fontFamily: 'Inter_500Medium', color: c.secondary, fontSize: fs(17), lineHeight: fs(26) }}>{L('intro')}</Text>
+          <Text style={{ fontFamily: 'Inter_500Medium', color: c.secondary, fontSize: fs(15), lineHeight: fs(21) }}>{L('intro')}</Text>
         </View>
 
-        <View testID="assistant-privacy" style={[styles.note, { backgroundColor: c.secondary, borderColor: c.border }]}>
-          <MaterialCommunityIcons name="shield-lock-outline" size={24} color={c.primary} />
-          <View style={{ flex: 1, gap: 8 }}>
-            <Text style={[body, { color: c.deep, fontSize: fs(16), lineHeight: fs(24) }]}>{L('privacy')}</Text>
-            <Text style={[body, { color: c.mutedForeground, fontSize: fs(16), lineHeight: fs(24) }]}>{L('notClinician')}</Text>
+        <View testID="assistant-privacy" style={[styles.note, { backgroundColor: c.secondary, borderColor: c.border, padding: 12 }]}>
+          <MaterialCommunityIcons name="shield-lock-outline" size={20} color={c.primary} style={{ marginTop: 1 }} />
+          <View style={{ flex: 1, gap: 5 }}>
+            <Text style={{ fontFamily: 'Inter_600SemiBold', color: c.deep, fontSize: fs(14), lineHeight: fs(20) }}>{L('notClinician')}</Text>
+            <Text style={{ fontFamily: 'Inter_400Regular', color: c.mutedForeground, fontSize: fs(13), lineHeight: fs(19) }}>{L('privacy')}</Text>
           </View>
         </View>
 

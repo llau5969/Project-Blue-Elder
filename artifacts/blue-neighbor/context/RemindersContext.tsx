@@ -6,9 +6,9 @@ import { useApp } from '@/context/AppContext';
 import { ft } from '@/lib/features';
 import { cancelScheduled, getNotifications, PermState, readPermission, requestPermission, scheduleDaily, scheduleOnce } from '@/lib/notify';
 import type { Prefs } from '@/lib/recipes';
-import { Draft, Reminder, normalizeReminder, oneTimeDate, reminderPlan, todayKey, validDraft } from '@/lib/reminderSchedule';
-export { reminderKinds, todayKey, validTime, oneTimeDate, validDraft, reminderDone } from '@/lib/reminderSchedule';
-export type { Draft, Reminder, ReminderKind, ReminderRepeat } from '@/lib/reminderSchedule';
+import { Draft, Reminder, normalizeReminder, oneTimeDate, reminderPlans, todayKey, validDraft } from '@/lib/reminderSchedule';
+export { reminderKinds, reminderRepeats, reminderTimes, todayKey, validTime, oneTimeDate, validDraft, reminderDone } from '@/lib/reminderSchedule';
+export type { Draft, Reminder, ReminderKind, ReminderRepeat, TimeSlot } from '@/lib/reminderSchedule';
 
 const KEY = 'bn.reminders.v1';
 const NKEY = 'bn.notify.optin';
@@ -41,7 +41,7 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
   const [perm, setPerm] = useState<PermState | null>(null);
   const [now, setNow] = useState(Date.now);
   const today = todayKey(new Date(now));
-  const [prefs, setPrefs] = useState<Prefs>({ bp: false, dm: false }); // session-only
+  const [prefs, setPrefs] = useState<Prefs>({ bp: false, dm: false, kp: false }); // session-only
   const ref = useRef<Reminder[]>([]);
   const optRef = useRef(false);
   const mutations = useRef<Promise<void>>(Promise.resolve());
@@ -115,11 +115,22 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
     }
   }, [status]);
 
+  const cancelAllFor = useCallback(async (r: Reminder | undefined) => {
+    if (!r) return true;
+    const ids = new Set<string>();
+    if (r.notifId) ids.add(r.notifId);
+    if (r.notifIds) r.notifIds.forEach((id) => ids.add(id));
+    for (const id of ids) {
+      if (!(await cancelScheduled(id))) return false;
+    }
+    return true;
+  }, []);
+
   const scheduleFor = useCallback(async (r: Reminder): Promise<Reminder> => {
-    if (!(await cancelScheduled(r.notifId))) throw new Error('Could not cancel previous alert');
-    const base = { ...r, notifId: undefined, notifStatus: 'none' as const };
-    const plan = reminderPlan(r);
-    if (!optRef.current || !plan) return base;
+    if (!(await cancelAllFor(r))) throw new Error('Could not cancel previous alert');
+    const base: Reminder = { ...r, notifId: undefined, notifIds: undefined, notifStatus: 'none' };
+    const plans = reminderPlans(r);
+    if (!optRef.current || plans.length === 0) return base;
     if (await readPermission() !== 'granted') return { ...base, notifStatus: 'failed' };
     const data: Record<string, string> = { reminderId: r.id };
     if (r.resourceId) data.resourceId = r.resourceId;
@@ -128,20 +139,25 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
       body: ft('notifContentBody', langRef.current),
       data,
     };
-    const id = plan.type === 'once'
-      ? await scheduleOnce({ ...content, date: plan.date })
-      : await scheduleDaily({ ...content, hour: plan.hour, minute: plan.minute });
-    return { ...base, notifId: id ?? undefined, notifStatus: id ? 'scheduled' : 'failed' };
-  }, []);
+    const ids: string[] = [];
+    for (const plan of plans) {
+      const id = plan.type === 'once'
+        ? await scheduleOnce({ ...content, date: plan.date })
+        : await scheduleDaily({ ...content, hour: plan.hour, minute: plan.minute });
+      if (id) ids.push(id);
+    }
+    const ok = ids.length === plans.length;
+    return { ...base, notifId: ids[0], notifIds: ids.length ? ids : undefined, notifStatus: ok ? 'scheduled' : 'failed' };
+  }, [cancelAllFor]);
 
   const add = useCallback((d: Draft) => exclusive(async () => {
     if (!validDraft(d)) return false;
     let r: Reminder = { ...d, id: Date.now().toString() + Math.random().toString(36).slice(2, 9), enabled: true };
     r = await scheduleFor(r);
     const ok = await persist([...ref.current, r]);
-    if (!ok) await cancelScheduled(r.notifId);
+    if (!ok) await cancelAllFor(r);
     return ok;
-  }), [persist, scheduleFor, exclusive]);
+  }), [persist, scheduleFor, cancelAllFor, exclusive]);
 
   const replace = useCallback((id: string, fn: (r: Reminder) => Reminder) => exclusive(async () => {
     const old = ref.current.find((x) => x.id === id);
@@ -155,21 +171,32 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
     const ok = await persist(ref.current.map((x) => (x.id === id ? r : x)));
     if (!ok) {
       // Restore the previous schedule so the stored record still matches.
-      await cancelScheduled(r.notifId);
-      const back = await scheduleFor({ ...old, notifId: undefined });
+      await cancelAllFor(r);
+      const back = await scheduleFor({ ...old, notifId: undefined, notifIds: undefined });
       if (back.notifId !== old.notifId) {
         ref.current = ref.current.map((x) => (x.id === id ? back : x));
         AsyncStorage.setItem(KEY, JSON.stringify(ref.current)).catch(() => {});
       }
     }
     return ok;
-  }), [persist, scheduleFor, exclusive]);
+  }), [persist, scheduleFor, cancelAllFor, exclusive]);
 
   const update = useCallback((id: string, d: Draft) => replace(id, (r) => {
     if (!validDraft(d)) throw new Error('Invalid reminder schedule');
-    const changed = r.repeat !== d.repeat || r.date !== d.date || r.hour !== d.hour || r.minute !== d.minute;
-    return { ...r, ...d, date: d.repeat === 'once' ? d.date : undefined, note: d.note, resourceId: d.resourceId,
-      doneDate: changed ? undefined : r.doneDate };
+    const changed = r.repeat !== d.repeat || r.date !== d.date || r.hour !== d.hour || r.minute !== d.minute
+      || JSON.stringify(r.extraTimes ?? []) !== JSON.stringify(d.extraTimes ?? []);
+    return {
+      ...r,
+      ...d,
+      date: d.repeat === 'once' ? d.date : undefined,
+      extraTimes: d.extraTimes,
+      customFreq: d.repeat === 'custom' ? d.customFreq : undefined,
+      note: d.note,
+      medName: d.medName,
+      medInstructions: d.medInstructions,
+      resourceId: d.resourceId,
+      doneDate: changed ? undefined : r.doneDate,
+    };
   }), [replace]);
   const setEnabled = useCallback((id: string, on: boolean) => replace(id, (r) => {
     if (on && r.repeat === 'once' && (r.doneDate || (oneTimeDate(r)?.getTime() ?? 0) <= Date.now())) {
@@ -182,14 +209,14 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
   })), [replace]);
   const remove = useCallback((id: string) => exclusive(async () => {
     const old = ref.current.find((x) => x.id === id);
-    if (!(await cancelScheduled(old?.notifId))) return false;
+    if (!(await cancelAllFor(old))) return false;
     const ok = await persist(ref.current.filter((x) => x.id !== id));
     if (!ok && old) {
-      const restored = await scheduleFor({ ...old, notifId: undefined });
+      const restored = await scheduleFor({ ...old, notifId: undefined, notifIds: undefined });
       await persist(ref.current.map((r) => r.id === id ? restored : r));
     }
     return ok;
-  }), [persist, scheduleFor, exclusive]);
+  }), [persist, scheduleFor, cancelAllFor, exclusive]);
 
   const rescheduleAll = useCallback(async () => {
     const next: Reminder[] = [];
@@ -215,14 +242,14 @@ export function RemindersProvider({ children }: { children: React.ReactNode }) {
   const disableAlerts = useCallback(() => exclusive(async () => {
     const n = await getNotifications();
     for (const r of ref.current) {
-      if (!(await cancelScheduled(r.notifId))) throw new Error('Could not cancel phone alert');
+      if (!(await cancelAllFor(r))) throw new Error('Could not cancel phone alert');
     }
     await n?.cancelAllScheduledNotificationsAsync();
     await AsyncStorage.setItem(NKEY, '0');
     optRef.current = false;
     setOptIn(false);
-    await persist(ref.current.map((r) => ({ ...r, notifId: undefined, notifStatus: 'none' })));
-  }), [persist, exclusive]);
+    await persist(ref.current.map((r) => ({ ...r, notifId: undefined, notifIds: undefined, notifStatus: 'none' })));
+  }), [persist, cancelAllFor, exclusive]);
 
   // Recheck after returning from system Settings. Never request permission here.
   useEffect(() => {

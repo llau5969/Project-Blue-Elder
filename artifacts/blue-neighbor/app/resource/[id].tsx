@@ -52,7 +52,7 @@ export default function ResourceDetail() {
 
       <Card>
         <SectionTitle icon="information-outline">{t('about')}</SectionTitle>
-        <Text style={[styles.p, body]}>{r.description[lang]}</Text>
+        <Text style={[styles.p, { color: c.foreground, fontSize: fs(15), lineHeight: fs(22) }]}>{r.description[lang]}</Text>
       </Card>
 
       <Card>
@@ -114,9 +114,9 @@ export default function ResourceDetail() {
         </View>
       ) : null}
 
-      <View style={[styles.notice, { backgroundColor: c.muted, borderColor: c.border }]}>
-        <MaterialCommunityIcons name="shield-check-outline" size={24} color={c.primary} />
-        <Text style={{ flex: 1, color: c.mutedForeground, fontSize: fs(16), lineHeight: fs(24), fontFamily: 'Inter_500Medium' }}>
+      <View style={[styles.notice, { backgroundColor: c.muted, borderColor: c.border, padding: 12 }]}>
+        <MaterialCommunityIcons name="shield-check-outline" size={20} color={c.primary} />
+        <Text style={{ flex: 1, color: c.mutedForeground, fontSize: fs(13), lineHeight: fs(19), fontFamily: 'Inter_500Medium' }}>
           {t('confirmNote')}
         </Text>
       </View>

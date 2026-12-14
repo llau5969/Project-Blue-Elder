@@ -6,19 +6,25 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '@/hooks/useColors';
 import { useApp } from '@/context/AppContext';
-import { AGING_CONNECT, FOOD_FINDER_URL, categories, formatPhone, resources, langLabels, languages } from '@/lib/data';
+import { AGING_CONNECT, CategoryId, FOOD_FINDER_URL, categories, formatPhone, resources, langLabels, languages } from '@/lib/data';
 import { ft } from '@/lib/features';
 import { at } from '@/lib/assistantCopy';
-import { BigButton, EmergencyModal, IconName, tap, useOpenLink } from '@/components/ui';
+import { BigButton, ButtonVariant, EmergencyModal, IconName, tap, useOpenLink } from '@/components/ui';
 
 export default function Home() {
   const c = useColors();
   const insets = useSafeAreaInsets();
-  const { t, fs, lang, setLang, saved } = useApp();
+  const { t, fs, lang, setLang, saved, savedRecipes } = useApp();
   const open = useOpenLink();
   const top = Platform.OS === 'web' ? 67 : insets.top;
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
   const [sosOpen, setSosOpen] = useState(false);
+  const totalSaved = saved.length + savedRecipes.length;
+  const catStyle: Record<CategoryId, { variant: ButtonVariant; surface: string; border: string; iconBg: string; iconFg: string; step: string }> = {
+    transport: { variant: 'teal', surface: c.tealSurface, border: c.tealBorder, iconBg: c.tealIconBg, iconFg: c.tealIconFg, step: c.teal },
+    meals: { variant: 'berry', surface: c.berrySurface, border: c.berryBorder, iconBg: c.berryIconBg, iconFg: c.berryIconFg, step: c.berry },
+    bilingual: { variant: 'indigo', surface: c.indigoSurface, border: c.indigoBorder, iconBg: c.indigoIconBg, iconFg: c.indigoIconFg, step: c.indigo },
+  };
 
   return (
     <>
@@ -64,8 +70,8 @@ export default function Home() {
         <Text style={[styles.greet, { color: c.primaryForeground, fontSize: fs(26), marginTop: fs(24) }]}>{t('greeting')}</Text>
         <Text style={[styles.tag, { color: c.secondary, fontSize: fs(18), lineHeight: fs(27) }]}>{t('tagline')}</Text>
         <View style={styles.quickRow}>
-          <QuickChip testID="chip-saved" icon="bookmark" label={`${t('saved')}${saved.length ? ` (${saved.length})` : ''}`} onPress={() => router.push('/saved')} />
-          <QuickChip testID="chip-help" icon="account-cog" label={t('help')} onPress={() => router.push('/help')} />
+          <QuickChip testID="chip-saved" icon="bookmark" iconColor={c.coral} label={`${t('saved')}${totalSaved ? ` (${totalSaved})` : ''}`} onPress={() => router.push('/saved')} />
+          <QuickChip testID="chip-help" icon="account-cog" iconColor={c.teal} label={t('help')} onPress={() => router.push('/help')} />
         </View>
       </View>
 
@@ -106,23 +112,23 @@ export default function Home() {
         </View>
         <Text style={[styles.choose, { color: c.deep, fontSize: fs(22) }]}>{ft('myTools', lang)}</Text>
         <View style={{ gap: 12 }}>
-          <BigButton testID="home-reminders" icon="bell-ring-outline" label={ft('reminders', lang)} sub={ft('remindersSub', lang)} onPress={() => router.push('/reminders')} />
-          <BigButton testID="home-recipes" variant="secondary" icon="chef-hat" label={ft('recipes', lang)} sub={ft('recipesSub', lang)} onPress={() => router.push('/recipes')} />
-          <BigButton testID="home-tutorial" variant="outline" icon="play-circle-outline" label={ft('tutorial', lang)} sub={ft('tutorialSub', lang)} onPress={() => router.push('/tutorial')} />
+          <BigButton testID="home-reminders" variant="teal" icon="bell-ring-outline" label={ft('reminders', lang)} sub={ft('remindersSub', lang)} onPress={() => router.push('/reminders')} />
+          <BigButton testID="home-recipes" variant="coral" icon="chef-hat" label={ft('recipes', lang)} sub={ft('recipesSub', lang)} onPress={() => router.push('/recipes')} />
         </View>
         <Text style={[styles.choose, { color: c.deep, fontSize: fs(22) }]}>{t('chooseService')}</Text>
         {categories.map((cat, i) => {
           const items = resources.filter((r) => r.category === cat.id);
+          const theme = catStyle[cat.id];
           return (
-            <View key={cat.id} style={[styles.cat, { backgroundColor: c.card, borderColor: c.border }]}>
+            <View key={cat.id} style={[styles.cat, { backgroundColor: theme.surface, borderColor: theme.border }]}>
               <View style={styles.catHead}>
-                <View style={[styles.num, { backgroundColor: c.primary }]}>
-                  <MaterialCommunityIcons name={cat.icon as IconName} size={34} color={c.primaryForeground} />
+                <View style={[styles.num, { backgroundColor: theme.iconBg, borderWidth: 1.5, borderColor: theme.border }]}>
+                  <MaterialCommunityIcons name={cat.icon as IconName} size={34} color={theme.iconFg} />
                 </View>
                 <View style={{ flex: 1, flexShrink: 1 }}>
-                  <Text style={[styles.step, { color: c.mutedForeground, fontSize: fs(15) }]}>{`0${i + 1}`}</Text>
+                  <Text style={[styles.step, { color: theme.step, fontSize: fs(14) }]}>{`0${i + 1}`}</Text>
                   <Text style={[styles.catTitle, { color: c.deep, fontSize: fs(22) }]}>{cat.title[lang]}</Text>
-                  <Text style={[styles.catSub, { color: c.mutedForeground, fontSize: fs(16) }]}>{cat.sub[lang]}</Text>
+                  <Text style={[styles.catSub, { color: c.mutedForeground, fontSize: fs(15) }]}>{cat.sub[lang]}</Text>
                 </View>
               </View>
               <View style={{ gap: 10 }}>
@@ -130,6 +136,7 @@ export default function Home() {
                   <BigButton
                     key={r.id}
                     testID={`res-${r.id}`}
+                    variant={theme.variant}
                     icon={r.icon as IconName}
                     label={r.name[lang]}
                     sub={r.summary[lang]}
@@ -149,7 +156,7 @@ export default function Home() {
           sub={formatPhone(AGING_CONNECT)}
           onPress={() => open(`tel:${AGING_CONNECT}`, formatPhone(AGING_CONNECT))}
         />
-        <Text style={[styles.note, { color: c.mutedForeground, fontSize: fs(15), lineHeight: fs(22) }]}>
+        <Text style={[styles.note, { color: c.mutedForeground, fontSize: fs(14), lineHeight: fs(20) }]}>
           {t('confirmNote')} {t('englishSite')}
         </Text>
         <Text testID="home-credit" style={[styles.credit, { color: c.credit, fontSize: fs(13), lineHeight: fs(19) }]}>
@@ -162,7 +169,7 @@ export default function Home() {
   );
 }
 
-function QuickChip({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
+function QuickChip({ icon, iconColor, label, onPress, testID }: { icon: IconName; iconColor?: string; label: string; onPress: () => void; testID: string }) {
   const c = useColors();
   const { fs } = useApp();
   return (
@@ -176,7 +183,7 @@ function QuickChip({ icon, label, onPress, testID }: { icon: IconName; label: st
       }}
       style={({ pressed }) => [styles.chip, { backgroundColor: c.secondary, transform: [{ scale: pressed ? 0.97 : 1 }] }]}
     >
-      <MaterialCommunityIcons name={icon} size={22} color={c.primary} />
+      <MaterialCommunityIcons name={icon} size={22} color={iconColor ?? c.primary} />
       <Text style={[styles.chipText, { color: c.deep, fontSize: fs(17) }]} >{label}</Text>
     </Pressable>
   );

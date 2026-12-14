@@ -16,22 +16,22 @@ export default function Healthcare() {
   const open = useOpenLink();
   const [sosOpen, setSosOpen] = useState(false);
   const bottom = Platform.OS === 'web' ? 34 : insets.bottom;
-  const body = { color: c.foreground, fontSize: fs(18), lineHeight: fs(28) };
+  const body = { color: c.foreground, fontSize: fs(15), lineHeight: fs(22) };
 
   return (
     <>
-      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 18, gap: 18, paddingBottom: bottom + 28 }}>
-        <View style={[styles.warn, { backgroundColor: c.card, borderColor: c.destructive }]}>
-          <MaterialCommunityIcons name="alert-circle" size={26} color={c.destructive} style={{ marginTop: 2 }} />
-          <Text style={[styles.p, { flex: 1, color: c.deep, fontFamily: 'Inter_600SemiBold', fontSize: fs(17), lineHeight: fs(25) }]}>
+      <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: bottom + 28 }}>
+        <View style={[styles.warn, { backgroundColor: c.card, borderColor: c.destructive, padding: 12 }]}>
+          <MaterialCommunityIcons name="alert-circle" size={22} color={c.destructive} style={{ marginTop: 1 }} />
+          <Text style={[styles.p, { flex: 1, color: c.deep, fontFamily: 'Inter_600SemiBold', fontSize: fs(15), lineHeight: fs(21) }]}>
             {t('hcEmergency')}
           </Text>
         </View>
         <BigButton testID="hc-sos" variant="danger" icon="phone-alert" label={t('sos')} sub={t('sosSub')} onPress={() => setSosOpen(true)} />
 
-        <Text style={[styles.p, body]}>{t('hcIntro')}</Text>
+        <Text style={[styles.p, { color: c.mutedForeground, fontSize: fs(14), lineHeight: fs(20) }]}>{t('hcIntro')}</Text>
 
-        <BigButton testID="hc-health-guide" variant="secondary" icon="book-open-variant" label={hg('linkTitle', lang)} sub={hg('linkSub', lang)} onPress={() => router.push('/health-guide')} />
+        <BigButton testID="hc-health-guide" variant="plum" icon="book-open-variant" label={hg('linkTitle', lang)} sub={hg('linkSub', lang)} onPress={() => router.push('/health-guide')} />
 
         <Card>
           <SectionTitle icon="calendar-clock">{t('hcApptTitle')}</SectionTitle>

@@ -29,8 +29,15 @@ let checks = 0;
 for (const recipe of recipes) {
   for (const language of languages) {
     assert.ok(recipe.name[language]);
-    const standard = { bp: false, dm: false };
-    for (const prefs of [{ bp: true, dm: false }, { bp: false, dm: true }, { bp: true, dm: true }]) {
+    const standard = { bp: false, dm: false, kp: false };
+    for (const prefs of [
+      { bp: true, dm: false, kp: false },
+      { bp: false, dm: true, kp: false },
+      { bp: false, dm: false, kp: true },
+      { bp: true, dm: true, kp: false },
+      { bp: false, dm: true, kp: true },
+      { bp: true, dm: true, kp: true },
+    ]) {
       for (const key of ['ingredients', 'steps']) {
         const shown = resolveLines(recipe[key], prefs, language);
         assert.ok(shown.length > 0 && shown.every((line) => line.text?.trim()));
@@ -40,7 +47,7 @@ for (const recipe of recipes) {
           `${recipe.id}/${language}: ${key} unchanged`,
         );
         for (const line of recipe[key]) {
-          if (line.bp && line.dm) {
+          if (line.bp && line.dm && !prefs.kp) {
             assert.ok(line.both?.[language], `${recipe.id}: combined adaptation is required`);
             if (prefs.bp && prefs.dm) assert.ok(shown.some((item) => item.text === line.both[language]));
           }
@@ -50,7 +57,8 @@ for (const recipe of recipes) {
     }
   }
 }
-const combined = { bp: true, dm: true };
+const combined = { bp: true, dm: true, kp: false };
 assert.ok(resolveLines(recipes.find((r) => r.id === 'tomato-egg').steps, combined, 'en').some((s) => s.text.includes('no salt or sugar')));
 assert.ok(resolveLines(recipes.find((r) => r.id === 'tomato-bean-pasta').steps, combined, 'en').some((s) => s.text.includes('unsalted water')));
-console.log(`PASS: ${checks} recipe/language/health-mode combinations; combined adaptations preserve both choices.`);
+assert.ok(resolveLines(recipes.find((r) => r.id === 'herb-chicken').ingredients, { bp: false, dm: false, kp: true }, 'en').some((s) => s.text.toLowerCase().includes('cauliflower')));
+console.log(`PASS: ${checks} recipe/language/health-mode combinations; lower-sodium, carb-conscious, and low-potassium adaptations verified.`);

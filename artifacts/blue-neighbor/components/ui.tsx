@@ -25,7 +25,7 @@ export function useOpenLink() {
   };
 }
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'danger' | 'pantry' | 'provider';
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'danger' | 'pantry' | 'provider' | 'teal' | 'coral' | 'plum' | 'indigo' | 'berry';
 export function BigButton({
   icon,
   label,
@@ -39,21 +39,25 @@ export function BigButton({
   label: string;
   sub?: string;
   onPress: () => void;
-  variant?: Variant;
+  variant?: ButtonVariant;
   testID?: string;
   style?: ViewStyle;
 }) {
   const c = useColors();
   const { fs } = useApp();
   const semantic =
-    variant === 'pantry' ? { bg: c.pantry, fg: c.pantryForeground, iconBg: c.pantryIconBg, icon: c.pantry }
-    : variant === 'provider' ? { bg: c.provider, fg: c.providerForeground, iconBg: c.providerIconBg, icon: c.provider }
+    variant === 'pantry' ? { bg: c.pantry, fg: c.pantryForeground, iconBg: c.pantryIconBg, icon: c.pantryIconFg }
+    : variant === 'provider' ? { bg: c.provider, fg: c.providerForeground, iconBg: c.providerIconBg, icon: c.providerIconFg }
+    : variant === 'teal' ? { bg: c.teal, fg: c.tealForeground, iconBg: c.tealIconBg, icon: c.tealIconFg }
+    : variant === 'coral' ? { bg: c.coral, fg: c.coralForeground, iconBg: c.coralIconBg, icon: c.coralIconFg }
+    : variant === 'plum' ? { bg: c.plum, fg: c.plumForeground, iconBg: c.plumIconBg, icon: c.plumIconFg }
+    : variant === 'indigo' ? { bg: c.indigo, fg: c.indigoForeground, iconBg: c.indigoIconBg, icon: c.indigoIconFg }
+    : variant === 'berry' ? { bg: c.berry, fg: c.berryForeground, iconBg: c.berryIconBg, icon: c.berryIconFg }
     : null;
   const bg = semantic ? semantic.bg : variant === 'primary' ? c.primary : variant === 'secondary' ? c.secondary : variant === 'danger' ? c.destructive : c.card;
   const fg = semantic ? semantic.fg : variant === 'primary' ? c.primaryForeground : variant === 'danger' ? c.destructiveForeground : c.secondaryForeground;
-  const solid = variant === 'primary' || variant === 'danger';
-  const iconBg = semantic ? semantic.iconBg : variant === 'primary' ? c.deep : variant === 'danger' ? c.destructiveForeground : c.accent;
-  const iconFg = semantic ? semantic.icon : variant === 'danger' ? c.destructive : solid ? c.primaryForeground : c.primary;
+  const iconBg = semantic ? semantic.iconBg : variant === 'primary' ? c.primaryIconBg : variant === 'danger' ? c.destructiveSurface : variant === 'secondary' ? c.primary : c.secondary;
+  const iconFg = semantic ? semantic.icon : variant === 'primary' ? c.primaryIconFg : variant === 'danger' ? c.destructive : variant === 'secondary' ? c.primaryForeground : c.primary;
   return (
     <Pressable
       testID={testID}

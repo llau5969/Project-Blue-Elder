@@ -75,28 +75,28 @@ export default function Help() {
         </View>
       </Card>
 
-      <BigButton testID="help-replay-tutorial" icon="play-circle-outline" label={ft('replayTutorial', lang)} sub={ft('tutorialSub', lang)} onPress={() => router.push('/tutorial')} />
+      <BigButton testID="help-replay-tutorial" variant="teal" icon="play-circle-outline" label={ft('replayTutorial', lang)} sub={ft('tutorialSub', lang)} onPress={() => router.push('/tutorial')} />
 
       <Card>
         <SectionTitle icon="hand-heart-outline">{t('needHelp')}</SectionTitle>
-        <Text style={[styles.p, { color: c.foreground, fontSize: fs(18), lineHeight: fs(28) }]}>{t('agingBody')}</Text>
+        <Text style={[styles.p, { color: c.foreground, fontSize: fs(15), lineHeight: fs(22) }]}>{t('agingBody')}</Text>
         <BigButton
           testID="help-call-aging"
           icon="phone"
           label={`Aging Connect`}
           sub={formatPhone(AGING_CONNECT)}
           onPress={() => open(`tel:${AGING_CONNECT}`, formatPhone(AGING_CONNECT))}
-          style={{ marginTop: 14 }}
+          style={{ marginTop: 12 }}
         />
         <View style={[styles.warn, { backgroundColor: c.muted }]}>
-          <MaterialCommunityIcons name="alert-circle-outline" size={24} color={c.destructive} />
-          <Text style={{ flex: 1, color: c.deep, fontFamily: 'Inter_600SemiBold', fontSize: fs(17) }}>{t('emergency')}</Text>
+          <MaterialCommunityIcons name="alert-circle-outline" size={22} color={c.destructive} />
+          <Text style={{ flex: 1, color: c.deep, fontFamily: 'Inter_600SemiBold', fontSize: fs(15) }}>{t('emergency')}</Text>
         </View>
       </Card>
 
       <Card>
         <SectionTitle icon="shield-check-outline">{t('disclaimerTitle')}</SectionTitle>
-        <Text style={[styles.p, { color: c.mutedForeground, fontSize: fs(17), lineHeight: fs(27) }]}>{t('disclaimer')}</Text>
+        <Text style={[styles.p, { color: c.mutedForeground, fontSize: fs(14), lineHeight: fs(20) }]}>{t('disclaimer')}</Text>
       </Card>
     </ScrollView>
   );
